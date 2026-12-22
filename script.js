@@ -68,6 +68,15 @@ portfolioLists.forEach((list, idx) => {
     });
 });
 
+// Redirection des flèches de la section My Services vers la section Contact
+const serviceContactLinks = document.querySelectorAll('.service-contact-link');
+serviceContactLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (navs[4]) navs[4].click();
+    });
+});
+
 // Masquage de la section Contact après l'animation initiale d'entrée du cube
 setTimeout(() => {
     sections[4].classList.remove('active');

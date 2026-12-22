@@ -40,3 +40,71 @@ Refonte complète de la **responsivité** du portfolio 3D pour **téléphone**, 
 
 4. **Plan d'implémentation** :
    - Sauvegardé dans `implementation_plan.md`.
+
+---
+
+## Mise à jour — Refonte de la section My Services
+
+### BONJOUR BsTech
+
+Correction complète de l'onglet **My Services** (anciennement `My service`) dans la section **Portfolio**.
+
+1. **`index.html`** :
+   - Correction des fautes d'orthographe : `My service` → `My Services`, `Graphic desing` → `Graphic Design`, `UI/IX Desing` → `UI/UX Design`.
+   - Remplacement du texte factice `Lorem ipsum` de **UI/UX Design** par une vraie description professionnelle en français.
+   - Correction des icônes : `Graphic Design` (`bx-code-alt` dupliquée → `bx-palette`) et `Maintenance et mise à jour` (`bx-signal-5` → `bx-wrench`).
+   - Remplacement des liens vides `href="#"` par des liens fonctionnels vers la section **Contact** (`class="service-contact-link"` + `aria-label`).
+   - Harmonisation et amélioration des descriptions des 6 services.
+
+2. **`style.css`** :
+   - **Correction du conflit de spécificité CSS** : `.portfolio-icon a:nth-child(1)` ciblait aussi les cartes services (ce qui cassait l'orientation de la flèche et ajoutait une marge à droite de `1rem`) → limité à `.work-icon`.
+   - Flèche des services désormais bien orientée vers le haut-droite (`-135deg`) avec rotation fluide (`-180deg`) au survol.
+   - Grille **My Services** équilibrée : **3 colonnes × 2 lignes** sur ordinateur, **2 colonnes × 3 lignes** sur tablette (`≤ 1024px`) et **1 colonne** sur téléphone (`≤ 600px`).
+   - Cartes uniformisées (`align-items: stretch`, `height: 100%`), bordure subtile illuminée en cyan au survol, légère élévation et meilleure lisibilité des textes.
+
+3. **`script.js`** :
+   - Ajout d'un gestionnaire en français sur `.service-contact-link` pour ouvrir automatiquement la section **Contact** lorsqu'on clique sur la flèche d'un service.
+
+---
+
+## Correctif Critique — Clic bloqué sur My Services (et onglets 3D)
+
+### BONJOUR BsTech
+
+Résolution du problème : *« si je clique sur My services les informations ne viennent pas »*.
+
+1. **Cause exacte trouvée (reproduite dans Chrome)** :
+   - Sur une face du cube 3D (`.section` avec `rotateY(-90deg)` / `rotateY(-180deg)` à l'intérieur de `.box { transform-style: preserve-3d; }`), les propriétés `overflow: hidden` / `overflow-y: auto` **cassaient la détection des clics (`hit-testing`)** dans Chromium : `elementFromPoint()` sur l'onglet **My Services** renvoyait `<div class="container">` au lieu de `<div class="tab-list portfolio-list">`, donc le clic n'atteignait jamais le JavaScript.
+   - Bonus trouvé via capture d'écran : la flèche `bx-arrow-back` des cartes services avec `rotate(-135deg)` pointait vers le bas-droite (`↘`) au lieu du haut-droite (`↗`).
+
+2. **`style.css`** :
+   - Remplacement de `overflow-x: hidden; overflow-y: auto;` sur `.section` et `overflow: hidden;` sur `.resume, .portfolio` par **`overflow: visible;`** (le défilement des grilles reste assuré par `.tab-grid`).
+   - Ajout de **`pointer-events: none;`** sur `.section` et **`pointer-events: auto;`** sur `.section.active` pour qu'aucune face cachée du cube 3D ne bloque les clics.
+   - Ajout de `position: relative; z-index: 5;` sur `.tab-box`.
+   - Correction de l'orientation des flèches de **My Services** : `rotate(-135deg)` → **`rotate(135deg)`** (`↗`) et au survol `rotate(-180deg)` → **`rotate(180deg)`** (`→`).
+
+3. **Vérifications réalisées dans Chrome** :
+   - Test de clic réel (`elementFromPoint` → `.click()`) :
+     - **Resume → Compétences** : ✅ cliquable et actif.
+     - **Portfolio → My Services** : ✅ cliquable, `opacity: 1`, `visibility: visible`, **My Work** bien masqué.
+     - **Flèche d'une carte service → Contact** : ✅ redirection fonctionnelle vers la section **Contact**.
+   - Captures visuelles validées sur **ordinateur (`1440×900`)**, **tablette (`768×1024`)** et **téléphone (`375×812`)**.
+
+---
+
+## Création du Résumé de CV au Format PDF
+
+### BONJOUR BsTech
+
+Génération d'un **résumé de CV professionnel en 1 page A4 au format PDF**, fidèle aux informations et à l'identité visuelle du portfolio (bleu nuit `#171f2b` + cyan `#00e5ff`).
+
+1. **`CV_Badara_SENE.pdf`** :
+   - **1 page A4**, générée proprement via Chrome (`--no-pdf-header-footer --print-to-pdf`).
+   - **En-tête** : photo circulaire (`images/badara.png`), nom, titre *Développeur Back-End & DevOps*, téléphone, e-mail, localisation et WhatsApp.
+   - **Colonne gauche** : Compétences techniques classées par catégorie (Back-End, Front-End, Bases de données, Design & UI/UX, Systèmes/Cloud/Sécurité), Services proposés, Atouts clés et Langues.
+   - **Colonne droite** : Profil synthétique, Expériences professionnelles (2021–Présent, 2023, 2019), Formations académiques (Master 1 UADB, Licence INM, BTS CFPT Sénégal-Japon, Bac S2) et Projets réalisés (Senegal Business, Immobilier SaaS, FootFatick, Portfolio 3D).
+   - **Orthographe harmonisée** en français soigné.
+   - **Vérification visuelle** effectuée sur la page PDF générée (rendu équilibré, aucun débordement).
+
+2. **`index.html`** :
+   - Le bouton **Download CV** pointe désormais directement vers `CV_Badara_SENE.pdf` avec l'attribut `download="CV_Badara_SENE.pdf"`.
