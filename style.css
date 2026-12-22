@@ -366,6 +366,7 @@ a:hover .tooltip,
 }
 
 .img-box.about-img {
+    isolation: isolate;
     background: transparent;
     box-shadow: 0 0 2rem var(--main-color),
                 inset 0 0 1rem var(--main-color);
@@ -562,9 +563,15 @@ a:hover .tooltip,
     font-size: 1.45rem;
 }
 
-/* Cartes projets (Portfolio -> My Work) */
+/* Cartes projets (Portfolio -> My Work) : 2 colonnes équilibrées sur ordinateur/tablette */
 .portfolio-box.work {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+}
+
+@media screen and (min-width: 769px) {
+    .portfolio-box.work {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 .portfolio-box.work .portfolio-item {
